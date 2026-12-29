@@ -1,0 +1,16 @@
+# 비밀값 / 로컬
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.pyc
+.vercel/
+.run/
+*.log
+
+# OS / 편집기
+.DS_Store
+.idea/
+.vscode/

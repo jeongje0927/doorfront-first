@@ -1,0 +1,32 @@
+{
+  "version": 2,
+  "functions": {
+    "api/index.py": { "runtime": "@vercel/python@4.3.0", "maxDuration": 30 }
+  },
+  "rewrites": [
+    { "source": "/robots.txt", "destination": "/api/index.py?__page=robots" },
+    { "source": "/sitemap.xml", "destination": "/api/index.py?__page=sitemap" },
+    { "source": "/healthz", "destination": "/api/index.py?__page=healthz" },
+    { "source": "/ics/:name", "destination": "/api/index.py?__page=ics&__name=:name" },
+    { "source": "/og/:name", "destination": "/api/index.py?__page=og&__name=:name" },
+    { "source": "/field/:id", "destination": "/api/index.py?__page=field&__id=:id" },
+    { "source": "/category/:key", "destination": "/api/index.py?__page=category&__key=:key" },
+    { "source": "/q/:slug", "destination": "/api/index.py?__page=q&__slug=:slug" },
+    { "source": "/found", "destination": "/api/index.py?__page=found" },
+    { "source": "/design", "destination": "/api/index.py?__page=design" },
+    { "source": "/how", "destination": "/api/index.py?__page=how" },
+    { "source": "/checklist", "destination": "/api/index.py?__page=checklist" },
+    { "source": "/", "destination": "/api/index.py?__page=home" },
+    { "source": "/(.*)", "destination": "/api/index.py?__page=404" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "index, follow" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}
