@@ -130,7 +130,7 @@ def home_service_categories(categories_doc: dict) -> list[dict]:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--from-dir", help="기존 원자료 폴더(예: downloads/contests/genrank/data_1230)에서 API 없이 재구성")
+    ap.add_argument("--from-dir", help="이미 받아 둔 원자료 폴더에서 API 없이 재구성")
     ap.add_argument("--week", help="대상 측정 주(기본: /runs 최신 완료 주)")
     ap.add_argument("--force", action="store_true", help="같은 주 폴더가 있어도 다시 받기")
     args = ap.parse_args()

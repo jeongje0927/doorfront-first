@@ -2,7 +2,9 @@
 # -*- coding: utf-8 -*-
 """문 앞의 1위 — 화면 폭·글자·누름 칸·인터랙션 실측 감사 (Playwright Chromium) → docs/phone-check.md
 
-    LD_LIBRARY_PATH=/workspace/.local/chrome-libs/usr/lib/x86_64-linux-gnu python3 tools/phone_audit.py
+    python3 tools/phone_audit.py
+
+(Playwright Chromium 필요: python3 -m playwright install chromium)
 
 Flask 앱을 이 스크립트 안에서 스레드로 띄우고(127.0.0.1:8123) 잰다.
 """

@@ -7,7 +7,7 @@
 - Flask 테스트 클라이언트로 사이트맵 83페이지 + 모든 내부 <a href="/…"> 링크를 실제로 열어 HTTP 200 확인.
 - GenRank.com 절대 링크는 형식(패턴)을 검사하고 유형별 개수를 센다.
   (GenRank.com 은 자동화 요청에 403/429 를 주므로 외부 상태 코드는 브라우저로 확인:
-   /ko-kr/c/services-home-plumbing 200 — 브라우저 확인 · e/·q/ 는 같은 패턴으로 v14.1 제출본에서 사용.)
+   /ko-kr/c/services-home-plumbing 200 — 브라우저 확인 · e/·q/ 는 같은 패턴의 공개 주소 형식.)
 """
 from __future__ import annotations
 
@@ -94,7 +94,7 @@ def main():
          f"- GenRank.com 링크가 하나도 없는 페이지(/design 제외): **{len(pages_without_genrank)}** {pages_without_genrank[:5]}",
          "", "## 외부 링크 상태 코드에 대한 메모\n",
          "- `https://www.genrank.com/ko-kr/c/services-home-plumbing` — 브라우저(Chrome)로 열어 **HTTP 200 · 제목 ‘배관 및 수도 설비업체 GenRank.com 순위’** 확인.",
-         "- 같은 패턴의 `/ko-kr/e/<slug>`, `/ko-kr/q/<slug>` 는 GenRank.com 공개 페이지 주소 형식이며, 기존 0158 v14.1 화면에서 같은 형식으로 사용됨.",
+         "- 같은 패턴의 `/ko-kr/e/<slug>`, `/ko-kr/q/<slug>` 는 GenRank.com 공개 페이지 주소 형식이다(같은 패턴의 c/ 페이지에서 확인).",
          "- 스크립트(curl·requests)로는 GenRank.com 이 자동화 요청에 403/429 를 돌려주어 상태 코드를 스크립트로 재확인하지 못했다(형식·브라우저 확인으로 대체).",
          "", "## 사이트맵 페이지\n", "| 경로 | HTTP | 바이트 |", "|---|---|---|"]
     for p in pages:

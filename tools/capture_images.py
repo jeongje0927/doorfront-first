@@ -2,10 +2,12 @@
 # -*- coding: utf-8 -*-
 """문 앞의 1위 — 실측 스크린샷 캡처 (390×844 모바일 · 1440×900 데스크톱)
 
-    LD_LIBRARY_PATH=/workspace/.local/chrome-libs/usr/lib/x86_64-linux-gnu python3 tools/capture_images.py
+    python3 tools/capture_images.py
+
+(Playwright Chromium 필요: python3 -m playwright install chromium)
 
 - docs/images/ 에 저장 (README 용)
-- downloads/contests/genrank/doorfront_v1_*.png 에도 복사 (제출·보고용)
+- 환경변수 CAPTURE_OUT_DIR 을 지정하면 그 폴더에도 같은 PNG 를 복사
 """
 from __future__ import annotations
 
@@ -26,7 +28,7 @@ from app import app  # noqa: E402
 PORT = 8124
 BASE = f"http://127.0.0.1:{PORT}"
 IMG = os.path.join(APP_DIR, "docs", "images")
-DL = os.path.join(os.path.dirname(APP_DIR), "downloads", "contests", "genrank")
+DL = os.environ.get("CAPTURE_OUT_DIR", "").strip()
 
 
 async def drag_valve(page):
@@ -42,7 +44,8 @@ async def drag_valve(page):
 
 async def main():
     os.makedirs(IMG, exist_ok=True)
-    os.makedirs(DL, exist_ok=True)
+    if DL:
+        os.makedirs(DL, exist_ok=True)
     shots = []
 
     async with async_playwright() as p:
@@ -152,10 +155,11 @@ async def main():
         await ctx.close()
         await b.close()
 
-    for dl_name, img_name, _ in shots:
-        src = os.path.join(IMG, img_name)
-        if os.path.exists(src):
-            shutil.copyfile(src, os.path.join(DL, dl_name))
+    if DL:
+        for dl_name, img_name, _ in shots:
+            src = os.path.join(IMG, img_name)
+            if os.path.exists(src):
+                shutil.copyfile(src, os.path.join(DL, dl_name))
     print("captured:", [s[0] for s in shots])
     print("console errors:", errs if errs else 0)
 

@@ -11,7 +11,7 @@
 ## 외부 링크 상태 코드에 대한 메모
 
 - `https://www.genrank.com/ko-kr/c/services-home-plumbing` — 브라우저(Chrome)로 열어 **HTTP 200 · 제목 ‘배관 및 수도 설비업체 GenRank.com 순위’** 확인.
-- 같은 패턴의 `/ko-kr/e/<slug>`, `/ko-kr/q/<slug>` 는 GenRank.com 공개 페이지 주소 형식이며, 기존 0158 v14.1 화면에서 같은 형식으로 사용됨.
+- 같은 패턴의 `/ko-kr/e/<slug>`, `/ko-kr/q/<slug>` 는 GenRank.com 공개 페이지 주소 형식이다(같은 패턴의 c/ 페이지에서 확인).
 - 스크립트(curl·requests)로는 GenRank.com 이 자동화 요청에 403/429 를 돌려주어 상태 코드를 스크립트로 재확인하지 못했다(형식·브라우저 확인으로 대체).
 
 ## 사이트맵 페이지

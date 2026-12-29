@@ -38,21 +38,21 @@ GenRank.com 개발 트랙 리부트 신작 **「문 앞의 1위」** MVP. GenRan
 ## 실행
 
 ```bash
-cd work_genrank_valve
 pip install -r requirements.txt
 python3 app.py                      # http://127.0.0.1:8000  (화면은 data/snapshot.json 만 읽음 — API 키 불필요)
 ```
 
 ```bash
-# 검사 4종 (모두 로컬 스냅샷 · Playwright Chromium)
+# 검사 4종 (모두 로컬 스냅샷 · Playwright Chromium — 먼저 python3 -m playwright install chromium)
 python3 tools/source_check.py        # SSR 자료 옆 출처·원문 링크 93케이스
 python3 tools/link_check.py          # 83페이지·내부 49·GenRank 260 링크·OG 83
 python3 tools/test_stability.py      # 빈 결과·스냅샷 없음·API 오류·새 주 판별·Vercel 엔트리 29케이스
-LD_LIBRARY_PATH=/workspace/.local/chrome-libs/usr/lib/x86_64-linux-gnu \
-  python3 tools/phone_audit.py       # 폭 7종 × 10페이지 70회 로드 · 인터랙션
-LD_LIBRARY_PATH=/workspace/.local/chrome-libs/usr/lib/x86_64-linux-gnu \
-  python3 tools/capture_images.py    # docs/images + downloads/…/doorfront_v1_*.png
+python3 tools/phone_audit.py         # 폭 7종 × 10페이지 70회 로드 · 인터랙션 → docs/phone-check.md
+python3 tools/capture_images.py      # docs/images/*.png 스크린샷 재생성
 ```
+
+> Linux에서 Playwright Chromium이 시스템 라이브러리를 찾지 못하면 실행 전에 `LD_LIBRARY_PATH=<라이브러리 경로>` 를 지정합니다.
+> `tools/capture_images.py` 는 환경변수 `CAPTURE_OUT_DIR` 을 넘기면 그 폴더에도 같은 PNG를 복사합니다.
 
 ---
 
@@ -67,8 +67,7 @@ LD_LIBRARY_PATH=/workspace/.local/chrome-libs/usr/lib/x86_64-linux-gnu \
 | 키·비밀값 | 소스·문서·데이터에 `grk_` 토큰·키 값 **0건** (source_check 케이스 8이 검사) |
 | SSR GenRank 링크 | 모든 페이지 SSR HTML의 `<a href="https://www.genrank.com/…">` — `display:none`·`hidden` 없음 (검사 케이스) |
 
-스크린샷(390×844 · 2x / 1440×900): `downloads/contests/genrank/doorfront_v1_*.png` 8장 —
-`390_locked` · `390_open` · `390_chip_hvac` · `390_found` · `390_design` · `1440_locked` · `1440_open` · `1440_found`.
+스크린샷(390×844 · 2x / 1440×900)은 `docs/images/` 에 있습니다 — `home-390-locked` · `home-390-open` · `field-hvac-390` · `found-390` · `design-390` · `home-1440-locked` · `home-1440-open` · `found-1440` 등.
 
 ---
 
@@ -179,13 +178,13 @@ work_genrank_valve/
   README.md · requirements.txt · Procfile · .env.example · .gitignore
 ```
 
-### 새 저장소 → Vercel 배포 순서 (다음 단계)
+### 배포 (Vercel)
 
-1. GitHub 새 공개 저장소(예: `doorfront-first`)를 만들어 이 폴더를 **첫 커밋**으로 올립니다. 기존 `jeongje0927/brandlens`(0158 어젯잔)는 건드리지 않습니다.
+1. 이 저장소를 GitHub 공개 저장소로 올립니다.
 2. 저장소 Settings → Secrets and variables → Actions 에 `GENRANK_API_KEY` 를 등록합니다(값은 저장소·파일 어디에도 남기지 않음).
-3. Vercel → Add New Project → 이 저장소 import. Environment Variables 에 `PUBLIC_BASE_URL=https://<배포주소>` (canonical·OG 절대 주소) 등록. `vercel.json` 의 rewrites 가 `/field/*`·`/category/*`·`/q/*`·`/ics/*`·`/og/*`·sitemap·robots 를 `api/index.py` 로 보냅니다.
-4. 배포 후 `PUBLIC_BASE_URL` 을 실제 주소로 바꿔 `python3 tools/source_check.py` · `link_check.py` 를 한 번 더 돌립니다.
-5. 0158 「수정해서 다시 제출」 로 새 저장소 커밋 URL · 새 배포 주소 · 새 시연 영상 · 새 설명을 넣는 것은 **정제님 확인 뒤에** 진행합니다.
+3. Vercel → Add New Project → 이 저장소를 Import. Environment Variables 에 `PUBLIC_BASE_URL=https://<배포주소>` (canonical·OG 절대 주소)를 등록합니다. `vercel.json` 의 rewrites 가 `/field/*`·`/category/*`·`/q/*`·`/ics/*`·`/og/*`·sitemap·robots 를 `api/index.py` 로 보냅니다.
+4. 배포 후 `PUBLIC_BASE_URL` 을 실제 주소로 맞추고 `python3 tools/source_check.py` · `link_check.py` 를 한 번 더 돌립니다.
+5. 첫 주간 갱신은 Actions 탭 → `weekly-refresh` → Run workflow 로 수동 실행해 확인할 수 있습니다.
 
 ---
 
