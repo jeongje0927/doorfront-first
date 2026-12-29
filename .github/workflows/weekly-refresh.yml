@@ -1,0 +1,55 @@
+name: weekly-refresh
+
+# 문 앞의 1위 — GenRank.com 새 측정 주(일요일 00:00 KST) 자동 확인·갱신·커밋 → Vercel 재배포
+# - 매일 15:20 UTC(00:20 KST)에 /runs?language=ko 를 확인만 하고, 새 완료 주가 있을 때만 다시 받는다.
+# - 갱신 흐름: data/snapshot.json 을 data/history/<이전 주>.json 으로 보관
+#              → tools/fetch_snapshot.py (45~60회 호출, 2.2초 간격) → tools/build_snapshot.py
+#              → tools/make_og.py → docs/weekly-refresh-log.md → 커밋·푸시(→ Vercel 자동 배포)
+# - 실패하면 이전 스냅샷을 그대로 둔다(사이트는 옛 데이터로 계속 열림).
+# - 수동 실행: Actions 탭 → weekly-refresh → Run workflow
+on:
+  schedule:
+    - cron: "20 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-refresh
+  cancel-in-progress: false
+
+jobs:
+  weekly-refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check new week and refresh snapshot
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: python3 tools/weekly_refresh.py
+
+      - name: Verify source links (ALL PASS gate)
+        run: python3 tools/source_check.py
+
+      - name: Commit and push (triggers Vercel deploy)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/snapshot.json data/history data/raw docs/classify.md public/og docs/weekly-refresh-log.md
+          if git diff --cached --quiet; then
+            echo "변경 없음 — 커밋하지 않음"
+          else
+            git commit -m "chore(weekly): GenRank 새 측정 주 스냅샷·OG 자동 갱신"
+            git push
+          fi
