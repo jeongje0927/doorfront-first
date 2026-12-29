@@ -38,7 +38,7 @@ class PageRewrite:
 
     def __call__(self, environ, start_response):
         q = parse_qs(environ.get("QUERY_STRING", ""), keep_blank_values=True)
-        if "__diag" in q:
+        if environ.get("HTTP_X_DIAG") == "1":
             import json
             info = {k: environ.get(k) for k in ("PATH_INFO", "SCRIPT_NAME", "QUERY_STRING", "RAW_URI", "REQUEST_URI", "HTTP_HOST", "REQUEST_METHOD", "SERVER_NAME", "SERVER_PORT")}
             info["q"] = q
