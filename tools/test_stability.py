@@ -11,6 +11,7 @@ from __future__ import annotations
 import copy
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -55,6 +56,20 @@ def main():
                 measured_ok = False
     check("측정된 질문은 모두 6개 AI 서비스 응답", measured_ok)
     check("모든 분류 코드가 분류표 6종 안 (보류 1건)", all(r["cls"] in ("app", "maker", "local", "national", "public", "hold") for c in snap["categories"] for r in c["top5"]) and sum(1 for c in snap["categories"] for r in c["top5"] if r["cls"] == "hold") == 1)
+
+    # 1-1) 되묻기 문구 분자/분모 순서 — ‘N번 중 M번’에서 M > N인 경우 0건이어야 한다
+    bad_turns = []
+    pages_checked = [("home", vr.render_home(snap))] + [("field/" + f["id"], vr.render_field(snap, f["id"]) or "") for f in snap["fields"]] + [("found", vr.render_found(snap))]
+    for pname, phtml in pages_checked:
+        bare = re.sub(r"<[^>]+>", "", phtml)
+        for mm in re.finditer(r"(\d+)번 중 (\d+)번", bare):
+            if int(mm.group(2)) > int(mm.group(1)):
+                bad_turns.append(f"{pname}: {mm.group(0)}")
+    for f in snap["fields"]:
+        g = next((a for a in f["ask_summary"] if a["model_id"] == "openai/gpt-6-luna"), None)
+        if g and f"{g['n']}번 중 {g['ask']}번" not in re.sub(r"<[^>]+>", "", vr.render_field(snap, f["id"]) or ""):
+            bad_turns.append(f"field/{f['id']}: {g['n']}번 중 {g['ask']}번 누락")
+    check("되묻기 문구 순서: ‘N번 중 M번’(M>N) 0건 · 분야별 ‘n번 중 ask번’ 표시", not bad_turns, bad_turns[:3])
 
     # 2) 빈 결과 가드 — 상위 5위가 비어 있는 분야로 렌더
     snap_empty = copy.deepcopy(snap)

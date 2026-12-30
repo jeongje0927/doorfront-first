@@ -1,6 +1,6 @@
 # 문 앞의 1위 — source_check 결과
 
-- 검사: 2026-12-30 07:51 KST · 대상 스냅샷 2026-12-27 주(v7.3)
+- 검사: 2026-12-30 11:05 KST · 대상 스냅샷 2026-12-27 주(v7.3)
 - 대상: 사이트맵 83페이지 SSR HTML · 홈 · 분야 8 · 카테고리 24 · 질문 46 · /found /design /how /checklist · /ics /robots /healthz /404
 - 결과: **93 / 93 PASS** — **ALL PASS**
 

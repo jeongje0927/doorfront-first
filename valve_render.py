@@ -275,7 +275,7 @@ def panel_html(snap: dict, f: dict) -> str:
 
     n_resp = sum(a["n"] for a in f["ask_summary"])
     ask_head = (f"전국으로 이 분야 활성 질문 {f['questions_active']}개를 물었더니 — "
-                f"<b>GPT-6 Luna는 {gpt['ask'] if gpt else 0}번 중 {gpt['n'] if gpt else 0}번</b>, "
+                f"<b>GPT-6 Luna는 {gpt['n'] if gpt else 0}번 중 {gpt['ask'] if gpt else 0}번</b>, "
                 f"<b>네이버 AI탭은 {naver['ask'] if naver else 0}번</b> 업체 이름을 하나도 부르지 않고 지역을 되물었습니다.")
 
     mx = f["matrix"]
@@ -462,7 +462,7 @@ def field_payload(snap: dict) -> str:
                                "qslug": qslug, "qurl": genrank_q_url(qslug)})
         n_resp = sum(a["n"] for a in f["ask_summary"])
         ask_head = (f"전국으로 이 분야 활성 질문 {f['questions_active']}개를 물었더니 — "
-                    f"<b>GPT-6 Luna는 {gpt['ask'] if gpt else 0}번 중 {gpt['n'] if gpt else 0}번</b>, "
+                    f"<b>GPT-6 Luna는 {gpt['n'] if gpt else 0}번 중 {gpt['ask'] if gpt else 0}번</b>, "
                     f"<b>네이버 AI탭은 {naver['ask'] if naver else 0}번</b> 업체 이름을 하나도 부르지 않고 지역을 되물었습니다.")
         mx = f["matrix"]
         lead = max(mx["rows"], key=lambda r: r["total"]["mentions"])
