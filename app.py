@@ -13,7 +13,7 @@ from __future__ import annotations
 import os
 from datetime import datetime, timezone, timedelta
 
-from flask import Flask, Response, abort, jsonify, make_response, send_from_directory
+from flask import Flask, Response, abort, jsonify, make_response, request, send_from_directory
 
 import valve_data as vd
 import valve_render as vr
@@ -176,6 +176,66 @@ def healthz():
     m = snap["meta"]
     return jsonify({"ok": True, "week_start": m["week_start"], "methodology": m["methodology_version"],
                     "built_at": m["built_at"], "source": m["source"]})
+
+
+@app.route("/<path:path>")
+def rewrite_dispatch(path: str):
+    """Vercel rewrite 가 넘긴 __page 로 원래 페이지를 그린다.
+
+    Vercel Python(Flask) 프레임워크 람다는 rewrite 목적지 경로(`/api/index.py`)와
+    쿼리(`?__page=…&__id=…`)를 그대로 앱에 넘긴다. 로컬에서는 원래 경로가 직접 매칭된다.
+    """
+    page = (request.args.get("__page") or "").strip()
+    if page == "home":
+        return home()
+    if page == "found":
+        return found()
+    if page == "design":
+        return design()
+    if page == "how":
+        return how()
+    if page == "checklist":
+        return checklist()
+    if page == "robots":
+        return robots()
+    if page == "sitemap":
+        return sitemap()
+    if page == "healthz":
+        return healthz()
+    if page == "field":
+        return field((request.args.get("__id") or "").strip())
+    if page == "category":
+        return category((request.args.get("__key") or "").strip())
+    if page == "q":
+        return question((request.args.get("__slug") or "").strip())
+    if page == "ics":
+        name = (request.args.get("__name") or "75.ics").strip()
+        if name in ("75.ics", "doorfront-first-genrank-0103.ics"):
+            return ics()
+        abort(404)
+    if page == "og":
+        return og((request.args.get("__name") or "").strip())
+    if page == "404":
+        abort(404)
+
+    # __page 없이 경로 자체로 들어온 경우(로컬·직접 요청)
+    p = path.strip("/")
+    if p == "found":
+        return found()
+    if p == "design":
+        return design()
+    if p == "how":
+        return how()
+    if p == "checklist":
+        return checklist()
+    segs = p.split("/")
+    if len(segs) == 2 and segs[0] == "field":
+        return field(segs[1])
+    if len(segs) == 2 and segs[0] == "category":
+        return category(segs[1])
+    if len(segs) == 2 and segs[0] == "q":
+        return question(segs[1])
+    abort(404)
 
 
 @app.errorhandler(404)
